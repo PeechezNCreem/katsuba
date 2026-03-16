@@ -1,6 +1,6 @@
 use std::{path::PathBuf, sync::Arc};
 
-use clap::{Args, Subcommand};
+use clap::{Args, Subcommand, ValueEnum};
 use katsuba_object_property::serde;
 use katsuba_types::PropertyFlags;
 
@@ -84,7 +84,21 @@ enum ObjectPropertyCommand {
         /// of `root object must not be null` when trying to deserialize data.
         #[clap(short, long, default_value_t = false)]
         ignore_unknown_types: bool,
+
+        /// The format of the output.
+        #[clap(long, value_enum, default_value_t = OutputFormat::Json)]
+        output_format: OutputFormat,
     },
+}
+
+/// The format of the output.
+#[derive(Clone, Copy, Debug, ValueEnum)]
+pub enum OutputFormat {
+    /// Format as JSON.
+    Json,
+
+    /// Format as XML.
+    Xml,
 }
 
 impl Command for ObjectProperty {
@@ -103,6 +117,7 @@ impl Command for ObjectProperty {
                 args,
                 string_enums,
                 ignore_unknown_types,
+                output_format,
             } => {
                 let (inputs, outputs) = args.evaluate("de.xml")?;
                 options.skip_unknown_types = ignore_unknown_types;
@@ -136,7 +151,12 @@ impl Command for ObjectProperty {
 
                         Ok(value)
                     },
-                    helpers::write_as_json,
+                    |inpath, value, out| {
+                        match output_format {
+                            OutputFormat::Json => helpers::write_as_json(inpath, value, out),
+                            OutputFormat::Xml => utils::write_as_xml(inpath, value, out, type_list.clone()),
+                        }
+                    },
                 )
             }
         }
