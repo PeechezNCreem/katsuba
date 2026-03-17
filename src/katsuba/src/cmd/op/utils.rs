@@ -187,9 +187,7 @@ fn write_value<W: Write>(
 
         Value::List(list) => {
             for item in &list.inner {
-                writer.write_event(Event::Start(BytesStart::new(name)))?;
-                write_simple(writer, item)?;
-                writer.write_event(Event::End(BytesEnd::new(name)))?;
+                write_value(writer, name, item, types)?;
             }
         }
 
