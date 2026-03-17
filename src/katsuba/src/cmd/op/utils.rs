@@ -218,29 +218,29 @@ fn write_simple<W: Write>(
 
         Value::Enum(v) => write_text(writer, &v.to_string())?,
 
-        Value::Color(c) => write_text(writer, &format!("{},{},{},{}", c.r, c.g, c.b, c.a))?,
-        Value::Vec3(v) => write_text(writer, &format!("{},{},{}", v.x, v.y, v.z))?,
-        Value::Quat(q) => write_text(writer, &format!("{},{},{},{}", q.x, q.y, q.z, q.w))?,
-        Value::Euler(e) => write_text(writer, &format!("{},{},{}", e.pitch, e.yaw, e.roll))?,
+        Value::Color(c) => write_text(writer, &format!("{:08X}",  u32::from_le_bytes([c.r, c.g, c.b, c.a])))?,
+        Value::Vec3(v) => write_text(writer, &format!("{:.7},{:.7},{:.7}", v.x, v.y, v.z))?,
+        Value::Quat(q) => write_text(writer, &format!("{:.7},{:.7},{:.7},{:.7}", q.x, q.y, q.z, q.w))?,
+        Value::Euler(e) => write_text(writer, &format!("{:.7},{:.7},{:.7}", e.pitch, e.yaw, e.roll))?,
         Value::Mat3x3(m) => {
             let m = m.as_ref();
             write_text(writer, &format!(
-                "{},{},{},{},{},{},{},{},{}",
+                "{:.7},{:.7},{:.7},{:.7},{:.7},{:.7},{:.7},{:.7},{:.7}",
                 m.i[0], m.i[1], m.i[2],
                 m.j[0], m.j[1], m.j[2],
                 m.k[0], m.k[1], m.k[2],
             ))?
         },
 
-        Value::PointInt(p) => write_text(writer, &format!("{} {}", p.x, p.y))?,
-        Value::PointUChar(p) => write_text(writer, &format!("{} {}", p.x, p.y))?,
-        Value::PointUInt(p) => write_text(writer, &format!("{} {}", p.x, p.y))?,
-        Value::PointFloat(p) => write_text(writer, &format!("{} {}", p.x, p.y))?,
+        Value::PointInt(p) => write_text(writer, &format!("{},{}", p.x, p.y))?,
+        Value::PointUChar(p) => write_text(writer, &format!("{},{}", p.x, p.y))?,
+        Value::PointUInt(p) => write_text(writer, &format!("{},{}", p.x, p.y))?,
+        Value::PointFloat(p) => write_text(writer, &format!("{:.7},{:.7}", p.x, p.y))?,
 
-        Value::SizeInt(s) => write_text(writer, &format!("{} {}", s.width, s.height))?,
+        Value::SizeInt(s) => write_text(writer, &format!("{},{}", s.width, s.height))?,
 
-        Value::RectInt(r) => write_text(writer, &format!("{} {} {} {}", r.left, r.top, r.right, r.bottom))?,
-        Value::RectFloat(r) => write_text(writer, &format!("{} {} {} {}", r.left, r.top, r.right, r.bottom))?,
+        Value::RectInt(r) => write_text(writer, &format!("{},{},{},{}", r.left, r.top, r.right, r.bottom))?,
+        Value::RectFloat(r) => write_text(writer, &format!("{:.7},{:.7},{:.7},{:.7}", r.left, r.top, r.right, r.bottom))?,
 
         _ => write_text(writer, &format!("{:?}", value))?,
     }
